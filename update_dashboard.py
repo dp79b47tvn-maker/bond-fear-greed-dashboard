@@ -106,6 +106,12 @@ def fetch_treasury_yield_curve():
     for year in range(int(FETCH_START_DATE[:4]), date.today().year + 1):
         headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"}
         resp = requests.get(TREASURY_URL.format(year=year), timeout=30, headers=headers)
+        # 每年第一個交易日的資料公布前，財政部當年度的檔案還不存在(404)，先用到去年底為止。
+        # 只放寬年初10天：之後還404就是真的壞了，要讓它失敗、不能默默用舊資料。
+        today = date.today()
+        if resp.status_code == 404 and year == today.year and today.timetuple().tm_yday <= 10:
+            print(f"  Treasury {year} 年資料尚未公布，略過")
+            continue
         resp.raise_for_status()
         frames.append(pd.read_csv(io.StringIO(resp.text)))
         time.sleep(0.5)
