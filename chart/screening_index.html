@@ -1053,280 +1053,35 @@
   </section>
 
   
-  <!-- 多因子組合窮舉回測與樣本外穩健性驗證（11 因子、2,047 種組合） -->
   <section class="card partb-section">
-    <h2><span class="bar"></span>多因子組合窮舉回測與樣本外穩健性驗證（11 因子、2,047 種組合）</h2>
-    <p class="hint">
-      測試期間：<b>2020-01-01 ~ 2026-08-04</b> (共 2,408 交易日)　·　
-      樣本內 (IS): 2020~2024 (1,827天)　·　
-      樣本外 (OOS): 2025~2026 (581天)
-    </p>
+    <h2><span class="bar"></span>多因子組合窮舉回測（11 因子、2,047 種組合）：沒有找到可靠的組合</h2>
+    <p class="hint">樣本內 2020-01-01 ~ 2024-12-31，樣本外 2025-01-01 ~ 2026-08-04。這是 2026-08-05 的靜態快照，不會每日更新。</p>
 
     <div class="callout">
-      <b>Mentor 觀點驗證與核心發現：</b><br>
-      1. <b>尾端反轉效果</b>：爆破出的最佳組合在「極度恐懼 (0-24)」後 20 日平均能獲得顯著正超額報酬，而在「極度貪婪 (76-100)」後出現負超額報酬！<br>
-      2. <b>過度配適防護 (Walk-Forward)</b>：多數 7~10 個因子的複雜組合出現<b>樣本外 (OOS) 衰退或負夏普</b>；限制 <b>因子數 ≤ 4 個</b> 的精簡組合在樣本外表現最為穩健，夏普比率高達 +1.9 ~ +2.1！
-    </div>
-
-    <h3>尾端反轉效果最強 Top 10 組合</h3>
-    <table class="data-table mini">
-      <thead>
-        <tr>
-          <th>組合名稱</th><th>規模</th><th>尾端反轉得分 (20日)</th><th>恐懼端(0-24)超額</th>
-          <th>貪婪端(76-100)超額</th><th>20日 IC</th><th>IS 夏普</th><th>OOS 夏普 (大考)</th><th>樣本外檢定</th>
-        </tr>
-      </thead>
-      <tbody>
-                <tr>
-                  <td><b>波動度 (MOVE偏態) + 殖利率曲線 (10Y-2Y) + 通膨意外 (CPI-10YBE) + 銅金比報酬差 + 10Y Swap Spread + SOFR-3M利差</b></td>
-                  <td><span class="badge">6 因子</span></td>
-                  <td><b>+44.31 bp</b></td>
-                  <td>-11.18 bp (n=111)</td>
-                  <td>+33.13 bp (n=4)</td>
-                  <td>-0.004</td>
-                  <td>0.25</td>
-                  <td><b>-1.71</b></td>
-                  <td><span class='verdict-cut'>衰退/偏弱</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 強度 (NQ 52W區間) + 通膨意外 (CPI-10YBE) + IG企業債利差 + 10Y Swap Spread + SOFR-3M利差 + 1年通膨預期價差</b></td>
-                  <td><span class="badge">7 因子</span></td>
-                  <td><b>+41.23 bp</b></td>
-                  <td>+9.41 bp (n=109)</td>
-                  <td>+50.63 bp (n=1)</td>
-                  <td>-0.036</td>
-                  <td>-0.53</td>
-                  <td><b>-1.28</b></td>
-                  <td><span class='verdict-cut'>衰退/偏弱</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 殖利率曲線 (10Y-2Y) + 銅金比報酬差 + 10Y Swap Spread + SOFR-3M利差</b></td>
-                  <td><span class="badge">5 因子</span></td>
-                  <td><b>+39.53 bp</b></td>
-                  <td>-39.53 bp (n=12)</td>
-                  <td>+0.00 bp (n=0)</td>
-                  <td>+0.075</td>
-                  <td>0.36</td>
-                  <td><b>0.25</b></td>
-                  <td><span class='verdict-keep'>樣本外優秀</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 波動度 (MOVE偏態) + 通膨意外 (CPI-10YBE) + IG企業債利差 + SOFR-3M利差 + 1年通膨預期價差</b></td>
-                  <td><span class="badge">6 因子</span></td>
-                  <td><b>+37.16 bp</b></td>
-                  <td>+14.98 bp (n=132)</td>
-                  <td>+52.13 bp (n=2)</td>
-                  <td>-0.066</td>
-                  <td>-1.38</td>
-                  <td><b>-0.90</b></td>
-                  <td><span class='verdict-cut'>衰退/偏弱</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 波動度 (MOVE偏態) + 通膨意外 (CPI-10YBE) + IG企業債利差 + 1年通膨預期價差</b></td>
-                  <td><span class="badge">5 因子</span></td>
-                  <td><b>+37.16 bp</b></td>
-                  <td>+14.98 bp (n=132)</td>
-                  <td>+52.13 bp (n=2)</td>
-                  <td>-0.083</td>
-                  <td>-1.31</td>
-                  <td><b>-1.07</b></td>
-                  <td><span class='verdict-cut'>衰退/偏弱</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 波動度 (MOVE偏態) + 通膨意外 (CPI-10YBE) + 10Y Swap Spread + SOFR-3M利差 + 1年通膨預期價差</b></td>
-                  <td><span class="badge">6 因子</span></td>
-                  <td><b>+35.71 bp</b></td>
-                  <td>+16.43 bp (n=92)</td>
-                  <td>+52.13 bp (n=2)</td>
-                  <td>-0.076</td>
-                  <td>-1.27</td>
-                  <td><b>-1.46</b></td>
-                  <td><span class='verdict-cut'>衰退/偏弱</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 強度 (NQ 52W區間) + 波動度 (MOVE偏態) + 通膨意外 (CPI-10YBE) + IG企業債利差 + SOFR-3M利差 + 1年通膨預期價差</b></td>
-                  <td><span class="badge">7 因子</span></td>
-                  <td><b>+35.67 bp</b></td>
-                  <td>+14.96 bp (n=141)</td>
-                  <td>+50.63 bp (n=1)</td>
-                  <td>-0.040</td>
-                  <td>-0.97</td>
-                  <td><b>-1.06</b></td>
-                  <td><span class='verdict-cut'>衰退/偏弱</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 強度 (NQ 52W區間) + 存續期間避險 (TLT-SHY) + 通膨意外 (CPI-10YBE) + IG企業債利差 + 10Y Swap Spread + SOFR-3M利差 + 1年通膨預期價差</b></td>
-                  <td><span class="badge">8 因子</span></td>
-                  <td><b>+35.66 bp</b></td>
-                  <td>+12.31 bp (n=129)</td>
-                  <td>+47.97 bp (n=3)</td>
-                  <td>-0.066</td>
-                  <td>-0.88</td>
-                  <td><b>-0.76</b></td>
-                  <td><span class='verdict-cut'>衰退/偏弱</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 殖利率曲線 (10Y-2Y) + 銅金比報酬差 + 10Y Swap Spread</b></td>
-                  <td><span class="badge">4 因子</span></td>
-                  <td><b>+32.07 bp</b></td>
-                  <td>-39.53 bp (n=12)</td>
-                  <td>-7.46 bp (n=51)</td>
-                  <td>+0.021</td>
-                  <td>0.34</td>
-                  <td><b>0.10</b></td>
-                  <td><span class='verdict-cut'>衰退/偏弱</span></td>
-                </tr>
-                <tr>
-                  <td><b>強度 (NQ 52W區間) + 波動度 (MOVE偏態) + 殖利率曲線 (10Y-2Y) + 通膨意外 (CPI-10YBE) + 銅金比報酬差 + 10Y Swap Spread + SOFR-3M利差</b></td>
-                  <td><span class="badge">7 因子</span></td>
-                  <td><b>+30.46 bp</b></td>
-                  <td>-2.19 bp (n=75)</td>
-                  <td>+28.27 bp (n=11)</td>
-                  <td>-0.009</td>
-                  <td>0.38</td>
-                  <td><b>-1.38</b></td>
-                  <td><span class='verdict-cut'>衰退/偏弱</span></td>
-                </tr></tbody>
-    </table>
-
-    <h3>樣本外最穩健且精簡組合 Top 10 (因子數 ≤ 4，防過度配適)</h3>
-    <table class="data-table mini">
-      <thead>
-        <tr>
-          <th>組合名稱</th><th>規模</th><th>尾端反轉得分 (20日)</th><th>恐懼端(0-24)超額</th>
-          <th>貪婪端(76-100)超額</th><th>20日 IC</th><th>IS 夏普</th><th>OOS 夏普 (大考)</th><th>樣本外檢定</th>
-        </tr>
-      </thead>
-      <tbody>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 殖利率曲線 (10Y-2Y) + SOFR-3M利差</b></td>
-                  <td><span class="badge">3 因子</span></td>
-                  <td><b>-4.34 bp</b></td>
-                  <td>-0.25 bp (n=423)</td>
-                  <td>-4.59 bp (n=92)</td>
-                  <td>-0.024</td>
-                  <td>-0.84</td>
-                  <td><b>2.14</b></td>
-                  <td><span class='verdict-keep'>樣本外優秀</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 存續期間避險 (TLT-SHY) + SOFR-3M利差</b></td>
-                  <td><span class="badge">3 因子</span></td>
-                  <td><b>-6.77 bp</b></td>
-                  <td>+1.87 bp (n=659)</td>
-                  <td>-4.90 bp (n=226)</td>
-                  <td>-0.048</td>
-                  <td>-1.25</td>
-                  <td><b>1.97</b></td>
-                  <td><span class='verdict-keep'>樣本外優秀</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 存續期間避險 (TLT-SHY) + 殖利率曲線 (10Y-2Y) + SOFR-3M利差</b></td>
-                  <td><span class="badge">4 因子</span></td>
-                  <td><b>-8.81 bp</b></td>
-                  <td>+1.07 bp (n=420)</td>
-                  <td>-7.74 bp (n=119)</td>
-                  <td>-0.057</td>
-                  <td>-1.16</td>
-                  <td><b>1.93</b></td>
-                  <td><span class='verdict-keep'>樣本外優秀</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + SOFR-3M利差</b></td>
-                  <td><span class="badge">2 因子</span></td>
-                  <td><b>-5.73 bp</b></td>
-                  <td>+1.52 bp (n=722)</td>
-                  <td>-4.22 bp (n=242)</td>
-                  <td>+0.005</td>
-                  <td>-1.03</td>
-                  <td><b>1.92</b></td>
-                  <td><span class='verdict-keep'>樣本外優秀</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 存續期間避險 (TLT-SHY) + 銅金比報酬差 + SOFR-3M利差</b></td>
-                  <td><span class="badge">4 因子</span></td>
-                  <td><b>+6.57 bp</b></td>
-                  <td>+0.06 bp (n=308)</td>
-                  <td>+6.63 bp (n=55)</td>
-                  <td>+0.009</td>
-                  <td>-0.66</td>
-                  <td><b>1.59</b></td>
-                  <td><span class='verdict-keep'>樣本外優秀</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125)</b></td>
-                  <td><span class="badge">1 因子</span></td>
-                  <td><b>-3.10 bp</b></td>
-                  <td>+1.49 bp (n=781)</td>
-                  <td>-1.62 bp (n=545)</td>
-                  <td>-0.046</td>
-                  <td>-0.93</td>
-                  <td><b>1.52</b></td>
-                  <td><span class='verdict-keep'>樣本外優秀</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 存續期間避險 (TLT-SHY)</b></td>
-                  <td><span class="badge">2 因子</span></td>
-                  <td><b>-4.92 bp</b></td>
-                  <td>+2.06 bp (n=674)</td>
-                  <td>-2.87 bp (n=478)</td>
-                  <td>-0.074</td>
-                  <td>-1.19</td>
-                  <td><b>1.48</b></td>
-                  <td><span class='verdict-cut'>衰退/偏弱</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 存續期間避險 (TLT-SHY) + 銅金比報酬差</b></td>
-                  <td><span class="badge">3 因子</span></td>
-                  <td><b>+0.12 bp</b></td>
-                  <td>+1.01 bp (n=324)</td>
-                  <td>+1.13 bp (n=141)</td>
-                  <td>-0.011</td>
-                  <td>-0.67</td>
-                  <td><b>1.47</b></td>
-                  <td><span class='verdict-cut'>衰退/偏弱</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 殖利率曲線 (10Y-2Y) + 銅金比報酬差 + SOFR-3M利差</b></td>
-                  <td><span class="badge">4 因子</span></td>
-                  <td><b>-0.86 bp</b></td>
-                  <td>-0.63 bp (n=278)</td>
-                  <td>-1.49 bp (n=16)</td>
-                  <td>+0.056</td>
-                  <td>-0.13</td>
-                  <td><b>1.35</b></td>
-                  <td><span class='verdict-cut'>衰退/偏弱</span></td>
-                </tr>
-                <tr>
-                  <td><b>動能 (10Y-SMA125) + 銅金比報酬差</b></td>
-                  <td><span class="badge">2 因子</span></td>
-                  <td><b>+1.33 bp</b></td>
-                  <td>-1.24 bp (n=261)</td>
-                  <td>+0.09 bp (n=180)</td>
-                  <td>+0.062</td>
-                  <td>0.07</td>
-                  <td><b>1.33</b></td>
-                  <td><span class='verdict-keep'>樣本外優秀</span></td>
-                </tr></tbody>
-    </table>
-
-    <div class="callout">
-      <h4>Top 10 個別組合金融邏輯與選擇原因解析 (從 2,047 種組合中勝出之背後原因)</h4>
+      <h4>結論：這次回測不能用來推薦任何組合</h4>
       <ol>
-        <li><b>動能 + 殖利率曲線 + SOFR-3M利差 (OOS夏普 +2.14)</b>：【黃金三核：趨勢 + 總經循環 + 貨幣流動性】。動能提供中期價格趨勢，殖利率曲線捕捉美聯儲降息/升息循環脈絡，SOFR 利差精確反映隔夜資金緊縮度。三者互補性極強，在大考中勇奪全場冠軍。</li>
-        <li><b>動能 + 存續期間避險 + SOFR-3M利差 (OOS夏普 +1.97)</b>：【價格趨勢 + 長短債避險 + 隔夜資金利差】。TLT vs SHY 的相對表現直接反映機構法人在長短天期美債間轉移資金的避險偏好，結合 SOFR 利差能有效避免在市場流動性轉折點踩空。</li>
-        <li><b>動能 + 存續避險 + 曲線 + SOFR利差 (OOS夏普 +1.93)</b>：【全方位四維平滑組合】。兼具趨勢、期限結構、長短天期相對價值與貨幣市場利差，是 4 因子組合中穩定度最高、抗震能力最強的全能防守隊伍。</li>
-        <li><b>動能 + SOFR-3M利差 (OOS夏普 +1.92)</b>：【極簡雙核衝鋒隊】。僅靠「中期價格趨勢」與「隔夜貨幣利差」兩個核心因子，結構極度簡潔，有效避免雜訊干擾，在 2 因子組合中績效冠絕全場。</li>
-        <li><b>動能 + 存續避險 + 銅金比報酬差 + SOFR利差 (OOS夏普 +1.59)</b>：【跨資產避險強化組合】。引入「銅金比（工業 vs 避險金屬）」作為跨資產情緒錨，能第一時間捕捉全球景氣風險偏好轉變，是大考通過的組合中唯一具備大宗商品跨資產視角的隊伍。</li>
-        <li><b>動能 (10Y-SMA125) (OOS夏普 +1.52)</b>：【單因子基準基石】。單憑 125 日均線價差的中期趨勢跟蹤，展現了美債市場強烈的趨勢延續性，為所有多因子組合提供不可或缺的主方向支撐。</li>
-        <li><b>動能 + 存續期間避險 (OOS夏普 +1.48)</b>：【經典價格-避險雙因子】。公債期貨價格動能搭配 TLT/SHY 長短債強弱差，是華爾街最經典的雙因子債券趨勢跟蹤模型。</li>
-        <li><b>動能 + 存續避險 + 銅金比報酬差 (OOS夏普 +1.47)</b>：【商品情緒與長短債雙重避險】。結合了債券市場自身的長短天期資金流向（TLT-SHY）與商品市場的避險情緒（銅金比），雙重驗證市場避險偏好。</li>
-        <li><b>動能 + 殖利率曲線 + 銅金比報酬差 + SOFR利差 (OOS夏普 +1.35)</b>：【多維度總經與商品綜合體】。同時考慮殖利率曲線陡峭化與銅金比風險偏好，適合關注總經大循環與大宗商品聯動的策略。</li>
-        <li><b>動能 + 銅金比報酬差 (OOS夏普 +1.33)</b>：【債券-商品極簡跨資產雙核】。用美債價格動能結合銅金比情緒，是建構跨資產避險模型時最簡潔有效的雙因子範本。</li>
+        <li><b>樣本內的好成績沒有延續。</b>樣本內與樣本外夏普的排名相關是 -0.28。樣本內最好的 10 組，樣本外平均夏普 -0.48。2,047 組裡只有 22 組（1.1%）兩段都是正的。</li>
+        <li><b>樣本外的高分是事後挑出來的。</b>四因子以內、樣本外夏普最高的 10 組，有 9 組在樣本內是負的，當時不會有理由選它們。這 10 組有 10 組含動能因子，比較像同一個押注在 2025 年後剛好有效，不是 10 個獨立的發現。</li>
+        <li><b>因子少也不代表穩健。</b>因子越多，樣本外夏普為正的比例越低；但四因子以內的組合，比例也只有 26%。</li>
+        <li><b>尾端反轉的證據太薄。</b>尾端反轉分數最高的 10 組，恐懼或貪婪其中一端最多只有 12 天，不足以說明極端情緒後會反轉。</li>
       </ol>
     </div>
 
-    <p class="hint">註：全量 2,047 種非空組合之細部數據（含各組合之 5/20/60 日 IC、勝率與樣本內外夏普比率）已完整保存在專案根目錄 <code class="mono">partb_combination_results.csv</code> 中。</p>
+    <h3>用樣本內成績挑選：前 10 組後來的表現</h3>
+    <table class="data-table mini">
+      <thead><tr><th>組合名稱</th><th>因子數</th><th>樣本內夏普</th><th>樣本外夏普</th><th>20日 IC</th><th>恐懼／貪婪天數</th></tr></thead>
+      <tbody><tr><td><b>強度 (NQ 52W區間) + 銅金比報酬差 + 10Y Swap Spread + SOFR-3M利差</b></td><td>4</td><td>+1.51</td><td>-0.73</td><td>+0.089</td><td>67／212</td></tr><tr><td><b>強度 (NQ 52W區間) + 銅金比報酬差 + 10Y Swap Spread</b></td><td>3</td><td>+1.40</td><td>-0.80</td><td>+0.065</td><td>62／537</td></tr><tr><td><b>銅金比報酬差 + SOFR-3M利差</b></td><td>2</td><td>+1.37</td><td>+0.16</td><td>+0.158</td><td>668／410</td></tr><tr><td><b>銅金比報酬差 + 10Y Swap Spread + SOFR-3M利差</b></td><td>3</td><td>+1.28</td><td>-0.57</td><td>+0.106</td><td>198／274</td></tr><tr><td><b>銅金比報酬差 + 10Y Swap Spread</b></td><td>2</td><td>+1.27</td><td>-0.73</td><td>+0.078</td><td>190／544</td></tr><tr><td><b>強度 (NQ 52W區間) + 銅金比報酬差</b></td><td>2</td><td>+1.24</td><td>-0.37</td><td>+0.056</td><td>188／720</td></tr><tr><td><b>銅金比報酬差</b></td><td>1</td><td>+1.21</td><td>+0.09</td><td>+0.124</td><td>617／621</td></tr><tr><td><b>強度 (NQ 52W區間) + 銅金比報酬差 + SOFR-3M利差</b></td><td>3</td><td>+1.18</td><td>-0.23</td><td>+0.080</td><td>219／504</td></tr><tr><td><b>強度 (NQ 52W區間) + 銅金比報酬差 + IG企業債利差 + 10Y Swap Spread</b></td><td>4</td><td>+1.17</td><td>-0.94</td><td>+0.055</td><td>91／406</td></tr><tr><td><b>強度 (NQ 52W區間) + 殖利率曲線 (10Y-2Y) + 銅金比報酬差 + 10Y Swap Spread + SOFR-3M利差</b></td><td>5</td><td>+1.17</td><td>-0.69</td><td>+0.030</td><td>60／132</td></tr></tbody>
+    </table>
+
+    <h3>用樣本外成績挑選：前 10 組原本的表現（四因子以內）</h3>
+    <p class="hint">這張表是事後排名，不是推薦名單。</p>
+    <table class="data-table mini">
+      <thead><tr><th>組合名稱</th><th>因子數</th><th>樣本內夏普</th><th>樣本外夏普</th><th>20日 IC</th><th>恐懼／貪婪天數</th></tr></thead>
+      <tbody><tr><td><b>動能 (10Y-SMA125) + 殖利率曲線 (10Y-2Y) + SOFR-3M利差</b></td><td>3</td><td>-0.84</td><td>+2.14</td><td>-0.024</td><td>423／92</td></tr><tr><td><b>動能 (10Y-SMA125) + 存續期間避險 (TLT-SHY) + SOFR-3M利差</b></td><td>3</td><td>-1.25</td><td>+1.97</td><td>-0.048</td><td>659／226</td></tr><tr><td><b>動能 (10Y-SMA125) + 存續期間避險 (TLT-SHY) + 殖利率曲線 (10Y-2Y) + SOFR-3M利差</b></td><td>4</td><td>-1.16</td><td>+1.93</td><td>-0.057</td><td>420／119</td></tr><tr><td><b>動能 (10Y-SMA125) + SOFR-3M利差</b></td><td>2</td><td>-1.03</td><td>+1.92</td><td>+0.005</td><td>722／242</td></tr><tr><td><b>動能 (10Y-SMA125) + 存續期間避險 (TLT-SHY) + 銅金比報酬差 + SOFR-3M利差</b></td><td>4</td><td>-0.66</td><td>+1.59</td><td>+0.009</td><td>308／55</td></tr><tr><td><b>動能 (10Y-SMA125)</b></td><td>1</td><td>-0.93</td><td>+1.52</td><td>-0.046</td><td>781／545</td></tr><tr><td><b>動能 (10Y-SMA125) + 存續期間避險 (TLT-SHY)</b></td><td>2</td><td>-1.19</td><td>+1.48</td><td>-0.074</td><td>674／478</td></tr><tr><td><b>動能 (10Y-SMA125) + 存續期間避險 (TLT-SHY) + 銅金比報酬差</b></td><td>3</td><td>-0.67</td><td>+1.47</td><td>-0.011</td><td>324／141</td></tr><tr><td><b>動能 (10Y-SMA125) + 殖利率曲線 (10Y-2Y) + 銅金比報酬差 + SOFR-3M利差</b></td><td>4</td><td>-0.13</td><td>+1.35</td><td>+0.056</td><td>278／16</td></tr><tr><td><b>動能 (10Y-SMA125) + 銅金比報酬差</b></td><td>2</td><td>+0.07</td><td>+1.33</td><td>+0.062</td><td>261／180</td></tr></tbody>
+    </table>
+
+    <p class="hint"><b>計算限制：</b>資料以日曆日計算（含週末），年化卻用 252 天；每日損益取自重疊的未來 5 日變動，會壓低波動、高估夏普絕對值；未計交易成本。因此夏普只適合在表內互相比較，不能當成可實現的績效。</p>
+    <p class="hint">全部組合的數據在專案根目錄的 <code class="mono">partb_combination_results.csv</code>。</p>
   </section>
 
   <!-- Plan 003b: reportViewer div（之前 JS 有引用但 HTML 缺失；現在補上並配合 CSS 過渡效果） -->
@@ -1921,7 +1676,7 @@ const I18N_DICT = {
     dash_latest_label: "最新收盤日綜合分數",
     dash_logic_btn: "計算方式與限制",
     dash_method_how: "<b>怎麼算：</b>綜合分數是各分項 0 到 100 分的等權重算術平均。某個分項當天沒有資料就不列入，由其餘分項平均，不用假數字填補。分級：0–24 極度恐懼、25–44 恐懼、45–55 中性、56–75 貪婪、76–100 極度貪婪，區間跟 CNN Fear &amp; Greed Index 相同。",
-    dash_method_percentile: "<b>為什麼每項都是 0 到 100：</b>把當天的原始數值放進過去 5 年（1825 天）的分佈取百分位，分數 98 代表比過去 5 年 98% 的日子都高。公式：分數 =（視窗內數值 ≤ 今天的天數）÷ 1825 × 100。這樣單位不同的指標（%、點數、指數）可以直接平均，比的是相對位置，市場整體水位改變也不影響。",
+    dash_method_percentile: "<b>為什麼每項都是 0 到 100：</b>把當天的原始數值放進過去 5 年（1250 個交易日）的分佈取百分位，分數 98 代表比過去 5 年 98% 的日子都高。公式：分數 =（視窗內數值 ≤ 今天的天數）÷ 1250 × 100。這樣單位不同的指標（%、點數、指數）可以直接平均，比的是相對位置，市場整體水位改變也不影響。",
     dash_method_sources_title: "<b>資料來源明細：</b>",
     dash_method_th_field: "欄位",
     dash_method_th_code: "代號",
@@ -1929,7 +1684,7 @@ const I18N_DICT = {
     dash_method_th_history: "可回溯到",
     dash_method_th_desc: "說明",
     dash_method_no_future: "<b>不使用未來資料：</b>所有滾動計算（移動平均、區間報酬、5 年百分位）都只用當天和以前的資料。",
-    dash_method_limits: "<b>限制：</b>這是跟過去 5 年比的位置指標，不是預測模型。極端事件滿 5 年移出視窗後，同樣的原始數值會算出不同分數。週末跟假日沿用前一個交易日的數值。",
+    dash_method_limits: "<b>限制：</b>這是跟過去 5 年比的位置指標，不是預測模型。極端事件滿 5 年移出視窗後，同樣的原始數值會算出不同分數。只計算交易日，週末跟假日沒有分數。",
     dash_custom_weight_title: "自訂權重",
     dash_custom_weight_tag: "研究用",
     dash_custom_weight_explain: "這是什麼",
@@ -2045,7 +1800,7 @@ const I18N_DICT = {
     dash_latest_label: "Latest Composite Sentiment Score",
     dash_logic_btn: "How it's calculated & limits",
     dash_method_how: "<b>How it's calculated:</b> the composite is the equal-weighted mean of each factor's 0–100 score. A factor with no data that day is left out rather than filled in. Tiers: 0–24 Extreme Fear, 25–44 Fear, 45–55 Neutral, 56–75 Greed, 76–100 Extreme Greed, the same ranges as CNN's Fear &amp; Greed Index.",
-    dash_method_percentile: "<b>Why every factor is 0–100:</b> today's raw value is ranked within the past 5 years (1825 days); a score of 98 means it is higher than 98% of those days. Formula: Score = (days in window with value ≤ today) ÷ 1825 × 100. Indicators in different units (%, points, index levels) can then be averaged, and a shift in the overall level of the market does not distort the score.",
+    dash_method_percentile: "<b>Why every factor is 0–100:</b> today's raw value is ranked within the past 5 years (1250 trading days); a score of 98 means it is higher than 98% of those days. Formula: Score = (days in window with value ≤ today) ÷ 1250 × 100. Indicators in different units (%, points, index levels) can then be averaged, and a shift in the overall level of the market does not distort the score.",
     dash_method_sources_title: "<b>Data Sources Detail:</b>",
     dash_method_th_field: "Field",
     dash_method_th_code: "Ticker",
@@ -2053,7 +1808,7 @@ const I18N_DICT = {
     dash_method_th_history: "History",
     dash_method_th_desc: "Description",
     dash_method_no_future: "<b>No look-ahead:</b> every rolling calculation (moving averages, period returns, 5-year percentiles) uses only data up to that day.",
-    dash_method_limits: "<b>Limits:</b> this measures position relative to the past 5 years; it is not a forecasting model. When an extreme event rolls out of the 5-year window, the same raw value produces a different score. Weekends and holidays carry the previous trading day's value.",
+    dash_method_limits: "<b>Limits:</b> this measures position relative to the past 5 years; it is not a forecasting model. When an extreme event rolls out of the 5-year window, the same raw value produces a different score. Only trading days are scored; weekends and holidays have no score.",
     dash_custom_weight_title: "Custom Weights",
     dash_custom_weight_tag: "Research Mode",
     dash_custom_weight_explain: "What is this",

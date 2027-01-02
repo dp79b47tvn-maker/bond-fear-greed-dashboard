@@ -117,3 +117,10 @@ class TestBacktestStrategy:
         bt = fs.backtest_strategy(score, main_df, target="UST_10Yr")
         assert bt is not None
         assert bt["full"] is None
+
+
+def test_partb_section_does_not_recommend_combinations():
+    import screening_render
+    html = screening_render._build_partb_section_html()
+    assert "不能用來推薦任何組合" in html
+    assert "nan" not in html

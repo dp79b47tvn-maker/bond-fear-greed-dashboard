@@ -1,5 +1,5 @@
 {
-  "_readme": "總體經濟事件行事曆——手動維護的靜態清單，欄位設計刻意跟資料來源無關（只有date/type/title），之後若要改成串接外部資料源自動產生，前端消費邏輯不用改。type目前三種：fomc/cpi/nfp，各自對應前端EVENT_TYPE_META表的一個顏色，要加新類型在那邊加一筆對照就好。【資料來源與核對】2026年的FOMC、CPI、非農日期已於2026-11-12對照官方行事曆：Fed https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm 、BLS https://www.bls.gov/schedule/2026/home.htm 與 https://www.bls.gov/cpi/ 。2025年FOMC為官方公告的實際日期；2025年CPI與非農日期未逐筆對照官方，可信度較低。【注意】BLS可能因政府停擺等原因改期（例如2026年1月非農由02-06改為02-11、1月CPI為02-13），更新前要再核對。【待補】2027年之後尚無資料，需待Fed與BLS公布2027年行事曆後再補，不要自行推估。",
+  "_readme": "總體經濟事件行事曆——手動維護的靜態清單，欄位設計刻意跟資料來源無關（只有date/type/title），之後若要改成串接外部資料源自動產生，前端消費邏輯不用改。type目前三種：fomc/cpi/nfp，各自對應前端EVENT_TYPE_META表的一個顏色，要加新類型在那邊加一筆對照就好。【資料來源與核對】2026年的FOMC、CPI、非農日期已於2026-11-12對照官方行事曆：Fed https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm 、BLS https://www.bls.gov/schedule/2026/home.htm 與 https://www.bls.gov/cpi/ 。2025年FOMC為官方公告的實際日期；2025年CPI與非農日期未逐筆對照官方，可信度較低。【注意】BLS可能因政府停擺等原因改期（例如2026年1月非農由02-06改為02-11、1月CPI為02-13），更新前要再核對。2027年FOMC依Fed 2026-11-12公告的修訂日程 https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm （10/26-27是策略會議，不做利率決議）；2027年CPI與非農依OMB公布的年度發布日程 https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf ，兩者皆於2027-01-02核對，仍可能改期。【待補】2028年之後尚無資料，需待官方公布後再補，不要自行推估。",
   "events": [
     {
       "date": "2025-01-29",
@@ -248,6 +248,166 @@
     },
     {
       "date": "2026-12-10",
+      "type": "cpi",
+      "title": "11月CPI公布"
+    },
+    {
+      "date": "2027-01-08",
+      "type": "nfp",
+      "title": "12月非農就業報告"
+    },
+    {
+      "date": "2027-01-13",
+      "type": "cpi",
+      "title": "12月CPI公布"
+    },
+    {
+      "date": "2027-01-27",
+      "type": "fomc",
+      "title": "FOMC利率決議"
+    },
+    {
+      "date": "2027-02-05",
+      "type": "nfp",
+      "title": "1月非農就業報告"
+    },
+    {
+      "date": "2027-02-11",
+      "type": "cpi",
+      "title": "1月CPI公布"
+    },
+    {
+      "date": "2027-03-05",
+      "type": "nfp",
+      "title": "2月非農就業報告"
+    },
+    {
+      "date": "2027-03-10",
+      "type": "cpi",
+      "title": "2月CPI公布"
+    },
+    {
+      "date": "2027-03-17",
+      "type": "fomc",
+      "title": "FOMC利率決議"
+    },
+    {
+      "date": "2027-04-02",
+      "type": "nfp",
+      "title": "3月非農就業報告"
+    },
+    {
+      "date": "2027-04-13",
+      "type": "cpi",
+      "title": "3月CPI公布"
+    },
+    {
+      "date": "2027-04-28",
+      "type": "fomc",
+      "title": "FOMC利率決議"
+    },
+    {
+      "date": "2027-05-07",
+      "type": "nfp",
+      "title": "4月非農就業報告"
+    },
+    {
+      "date": "2027-05-12",
+      "type": "cpi",
+      "title": "4月CPI公布"
+    },
+    {
+      "date": "2027-06-04",
+      "type": "nfp",
+      "title": "5月非農就業報告"
+    },
+    {
+      "date": "2027-06-09",
+      "type": "fomc",
+      "title": "FOMC利率決議"
+    },
+    {
+      "date": "2027-06-10",
+      "type": "cpi",
+      "title": "5月CPI公布"
+    },
+    {
+      "date": "2027-07-02",
+      "type": "nfp",
+      "title": "6月非農就業報告"
+    },
+    {
+      "date": "2027-07-14",
+      "type": "cpi",
+      "title": "6月CPI公布"
+    },
+    {
+      "date": "2027-07-28",
+      "type": "fomc",
+      "title": "FOMC利率決議"
+    },
+    {
+      "date": "2027-08-06",
+      "type": "nfp",
+      "title": "7月非農就業報告"
+    },
+    {
+      "date": "2027-08-11",
+      "type": "cpi",
+      "title": "7月CPI公布"
+    },
+    {
+      "date": "2027-09-03",
+      "type": "nfp",
+      "title": "8月非農就業報告"
+    },
+    {
+      "date": "2027-09-14",
+      "type": "cpi",
+      "title": "8月CPI公布"
+    },
+    {
+      "date": "2027-09-15",
+      "type": "fomc",
+      "title": "FOMC利率決議"
+    },
+    {
+      "date": "2027-10-08",
+      "type": "nfp",
+      "title": "9月非農就業報告"
+    },
+    {
+      "date": "2027-10-14",
+      "type": "cpi",
+      "title": "9月CPI公布"
+    },
+    {
+      "date": "2027-10-27",
+      "type": "fomc",
+      "title": "FOMC策略會議（不做利率決議）"
+    },
+    {
+      "date": "2027-11-05",
+      "type": "nfp",
+      "title": "10月非農就業報告"
+    },
+    {
+      "date": "2027-11-10",
+      "type": "cpi",
+      "title": "10月CPI公布"
+    },
+    {
+      "date": "2027-11-17",
+      "type": "fomc",
+      "title": "FOMC利率決議"
+    },
+    {
+      "date": "2027-12-03",
+      "type": "nfp",
+      "title": "11月非農就業報告"
+    },
+    {
+      "date": "2027-12-10",
       "type": "cpi",
       "title": "11月CPI公布"
     }

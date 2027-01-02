@@ -14,23 +14,17 @@ Part B: 11 因子的 2,047 種非空組合爆破回測與 Walk-Forward 樣本外
    - 恐懼端/貪婪端 樣本天數 n 與 20日勝率 %
    - 多天期 IC (5日/20日/60日 Spearman 秩相關)
    - 樣本內/樣本外 夏普比率 (IS Sharpe vs OOS Sharpe) 與 衰退率 (OOS Decay)
-5. 防範過度配適 (Overfitting)：
-   - 篩選在樣本外仍然穩健、因子數量簡潔 (Prefer Simpler Models) 的最佳組合。
-6. 輸出 `partb_combination_results.csv` 與 `chart/partb_combination_report.html`。
+5. 輸出 `partb_combination_results.csv`；網頁結論由 screening_render._build_partb_section_html() 產生。
 """
 
 import os
 import sys
-import json
 import itertools
 import pandas as pd
 import numpy as np
 from scipy import stats
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-import factor_validation_analysis as fva
-import page_style
-import nav_bar
 
 FACTORS = [
     "momentum", "strength", "duration", "move", "curve", "inflation",
@@ -159,161 +153,7 @@ def main():
     res_df.to_csv(out_csv, index=False, encoding="utf-8-sig")
     print(f"\n✓ 爆破回測完成！已匯出完整結果至 {out_csv} (共 {len(res_df)} 筆)")
 
-    # 產出HTML報告
-    print("\n=== 3. 產出 Part B 爆破與樣本外驗證 HTML 報告 (chart/partb_combination_report.html) ===")
-    
-    # 篩選 Top 15 最強尾端反轉組合
-    top_tail = res_df.head(15)
-
-    # 篩選 最佳精簡穩健組合 (因子數 <= 4, 樣本外 OOS Sharpe > 0.5, 且樣本數充足)
-    robust_candidates = res_df[(res_df["n_factors"] <= 4) & (res_df["fear_n"] >= 30) & (res_df["oos_sharpe"] > 0.3)].sort_values(by="oos_sharpe", ascending=False).head(15)
-
-    # 建立表格 HTML
-    def build_table_rows(data):
-        rows = ""
-        for row in data.itertuples():
-            decay_badge = f"<span style='color:#2f6b4f'>✓ 穩健</span>" if row.sharpe_decay >= 0.7 else f"<span style='color:#a6362f'>⚠️ 衰退</span>"
-            rows += f"""
-            <tr>
-              <td><b>{row.combo_label}</b></td>
-              <td><span class="badge">{row.n_factors} 因子</span></td>
-              <td><b>{row.tail_reversion_score:+.2f} bp</b></td>
-              <td>{row.fear_excess_20d:+.2f} bp (n={row.fear_n})</td>
-              <td>{row.greed_excess_20d:+.2f} bp (n={row.greed_n})</td>
-              <td>{row.ic_20d:+.3f}</td>
-              <td>{row.is_sharpe:.2f}</td>
-              <td><b>{row.oos_sharpe:.2f}</b></td>
-              <td>{decay_badge}</td>
-            </tr>
-            """
-        return rows
-
-    top_tail_rows = build_table_rows(top_tail)
-    robust_rows = build_table_rows(robust_candidates)
-
-    html_content = f"""<!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-{page_style.FAVICON_TAG}
-<title>多因子組合窮舉回測與樣本外穩健性驗證報告（11 因子、2,047 種組合）</title>
-<style>
-  {page_style.ROOT_COLORS_CSS}
-  body {{ font-family: {page_style.FONT_FAMILY}; background: var(--page); color: var(--text-primary); margin: 0; padding: 0; line-height: {page_style.BASE_LINE_HEIGHT}; }}
-  .summary-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }}
-  .stat-card {{ background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; text-align: center; }}
-  .stat-card .val {{ font-size: 26px; font-weight: 700; color: var(--series-1); margin-top: 4px; }}
-  .stat-card .desc {{ font-size: 12px; color: var(--text-muted); }}
-  .badge {{ background: var(--surface-2); padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; color: var(--text-secondary); }}
-  .data-table th {{ background: var(--surface-2); text-align: left; font-size: 12px; padding: 10px; }}
-  .data-table td {{ font-size: 12px; padding: 10px; border-bottom: 1px solid var(--border); }}
-  .callout {{ background: rgba(47,107,79,0.08); border-left: 4px solid #2f6b4f; padding: 14px 18px; border-radius: 6px; margin: 16px 0; font-size: 13px; line-height: 1.6; }}
-  .callout-warn {{ background: rgba(166,54,47,0.08); border-left: 4px solid #a6362f; }}
-</style>
-</head>
-<body>
-{nav_bar.render_nav_bar("partb_combination_report.html")}
-<div class="page-container" style="max-width: 1200px; margin: 0 auto; padding: 24px 16px;">
-  
-  <header style="margin-bottom: 32px;">
-    <h1 style="font-size: 26px; font-weight: 700; margin-bottom: 8px;">多因子組合窮舉回測與樣本外穩健性驗證報告（11 因子、2,047 種組合）</h1>
-    <p style="color: var(--text-muted); font-size: 14px;">
-      測試期間：<b>2020-01-01 ~ 2026-08-04</b> (共 2,408 交易日)　·　
-      樣本內 (IS): 2020~2024 (1,250天)　·　
-      樣本外 (OOS): 2025~2026 (400天)
-    </p>
-  </header>
-
-  <div class="summary-grid">
-    <div class="stat-card">
-      <div class="desc">總爆破組合數量</div>
-      <div class="val">2,047 種</div>
-    </div>
-    <div class="stat-card">
-      <div class="desc">最高尾端反轉得分 (20日)</div>
-      <div class="val" style="color: #2f6b4f;">{top_tail.iloc[0]['tail_reversion_score']:+.2f} bp</div>
-    </div>
-    <div class="stat-card">
-      <div class="desc">樣本外最佳夏普比率 (OOS)</div>
-      <div class="val" style="color: #a6742a;">{robust_candidates.iloc[0]['oos_sharpe']:.2f}</div>
-    </div>
-    <div class="stat-card">
-      <div class="desc">推薦精簡組合 (≤4因子)</div>
-      <div class="val">{len(robust_candidates)} 組</div>
-    </div>
-  </div>
-
-  <div class="callout">
-    <b>💡 Mentor 觀點驗證與核心發現：</b><br>
-    在 2,047 種組合爆破中，<b>尾端反轉分數最高</b>的組合在「極度恐懼 (0-24)」後 20 日平均能獲得顯著正超額報酬，而在「極度貪婪 (76-100)」後出現負超額報酬！<br>
-    然而，過度複雜 (7~10 個因子) 的組合普遍出現<b>樣本外 (OOS) 績效大幅衰退</b>的過度配適 (Overfitting) 現象。精簡的 3~4 因子組合在樣本外表現最為穩健。
-  </div>
-
-  <section class="card" style="margin-bottom: 32px; background: var(--surface-1); padding: 24px; border-radius: 12px; border: 1px solid var(--border);">
-    <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 12px;">🏆 一、尾端反轉效果最強 Top 15 組合 (看極端反轉)</h2>
-    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
-      依「尾端反轉分數 = (恐懼端超額, 期待<0) - (貪婪端超額, 期待>0)」排序。主要評估極端情緒出現時的逆勢反轉力道。
-    </p>
-    <div style="overflow-x: auto;">
-      <table class="data-table" style="width: 100%;">
-        <thead>
-          <tr>
-            <th>組合名稱</th>
-            <th>規模</th>
-            <th>尾端反轉得分 (20日)</th>
-            <th>恐懼端(0-24)超額</th>
-            <th>貪婪端(76-100)超額</th>
-            <th>20日 IC</th>
-            <th>IS 夏普</th>
-            <th>OOS 夏普 (大考)</th>
-            <th>樣本外檢定</th>
-          </tr>
-        </thead>
-        <tbody>
-          {top_tail_rows}
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="card" style="margin-bottom: 32px; background: var(--surface-1); padding: 24px; border-radius: 12px; border: 1px solid var(--border);">
-    <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 12px;">🛡️ 二、樣本外最穩健且精簡組合 Top 15 (防範過度配適)</h2>
-    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
-      限制<b>因子數量 ≤ 4 個</b>、極端樣本天數充足，且在 2025~2026 樣本外 (OOS) 考驗中夏普比率最高且未出現嚴重衰退的精簡組合。
-    </p>
-    <div style="overflow-x: auto;">
-      <table class="data-table" style="width: 100%;">
-        <thead>
-          <tr>
-            <th>組合名稱</th>
-            <th>規模</th>
-            <th>尾端反轉得分 (20日)</th>
-            <th>恐懼端(0-24)超額</th>
-            <th>貪婪端(76-100)超額</th>
-            <th>20日 IC</th>
-            <th>IS 夏普</th>
-            <th>OOS 夏普 (大考)</th>
-            <th>樣本外檢定</th>
-          </tr>
-        </thead>
-        <tbody>
-          {robust_rows}
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-</div>
-</body>
-</html>
-"""
-
-    out_html = "chart/partb_combination_report.html"
-    with open(out_html, "w", encoding="utf-8") as f:
-        f.write(html_content)
-
-    print(f"✓ 成功生成 Part B 組合爆破報告：{out_html}")
+    print("結論區塊由 screening_render._build_partb_section_html() 產生，執行 python3 factor_screening.py --rebuild-index 更新網頁。")
 
 if __name__ == "__main__":
     main()
