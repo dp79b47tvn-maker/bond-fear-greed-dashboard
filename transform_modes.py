@@ -139,7 +139,7 @@ def _resolve_source(spec, df, fetch_yahoo=None, fetch_fred=None):
                 raise ValueError(f"資料來源 '{name}' 不在df裡，且沒有提供fetch_yahoo抓取函式")
             s = fetch_yahoo(spec["yahoo"], name)
             df = df.copy()
-            df[name] = s.reindex(df.index).ffill()
+            df[name] = s.dropna().reindex(df.index, method="ffill")  # 非交易日公布的值順延到下一個交易日
             return df[name], df
         if "fred" in spec:
             name = spec.get("name", spec["fred"])
@@ -149,7 +149,7 @@ def _resolve_source(spec, df, fetch_yahoo=None, fetch_fred=None):
                 raise ValueError(f"資料來源 '{name}' 不在df裡，且沒有提供fetch_fred抓取函式")
             s = fetch_fred(spec["fred"], name)
             df = df.copy()
-            df[name] = s.reindex(df.index).ffill()
+            df[name] = s.dropna().reindex(df.index, method="ffill")  # 非交易日公布的值順延到下一個交易日
             return df[name], df
     raise ValueError(f"看不懂的資料來源設定：{spec}")
 

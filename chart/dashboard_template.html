@@ -267,7 +267,7 @@
     <div class="logic-panel">
       <div>
       <span data-i18n="dash_method_how" data-i18n-html><b>怎麼算：</b>綜合分數是各分項 0 到 100 分的等權重算術平均。某個分項當天沒有資料就不列入，由其餘分項平均，不用假數字填補。分級：0–24 極度恐懼、25–44 恐懼、45–55 中性、56–75 貪婪、76–100 極度貪婪，區間跟 CNN Fear &amp; Greed Index 相同。</span><br>
-      <span data-i18n="dash_method_percentile" data-i18n-html><b>為什麼每項都是 0 到 100：</b>把當天的原始數值放進過去 5 年（1825 天）的分佈取百分位，分數 98 代表比過去 5 年 98% 的日子都高。公式：分數 =（視窗內數值 ≤ 今天的天數）÷ 1825 × 100。這樣單位不同的指標（%、點數、指數）可以直接平均，比的是相對位置，市場整體水位改變也不影響。</span><br>
+      <span data-i18n="dash_method_percentile" data-i18n-html><b>為什麼每項都是 0 到 100：</b>把當天的原始數值放進過去 5 年（1250 個交易日）的分佈取百分位，分數 98 代表比過去 5 年 98% 的日子都高。公式：分數 =（視窗內數值 ≤ 今天的天數）÷ 1250 × 100。這樣單位不同的指標（%、點數、指數）可以直接平均，比的是相對位置，市場整體水位改變也不影響。</span><br>
       <span data-i18n="dash_method_sources_title" data-i18n-html><b>資料來源明細：</b></span>
       <table class="method-table">
         <tr><th data-i18n="dash_method_th_field">欄位</th><th data-i18n="dash_method_th_code">代號</th><th data-i18n="dash_method_th_source">來源</th><th data-i18n="dash_method_th_history">可回溯到</th><th data-i18n="dash_method_th_desc">說明</th></tr>
@@ -277,7 +277,7 @@
       </table>
       每個交易日收盤後重算，不是盤中即時。<br>
       <span data-i18n="dash_method_no_future" data-i18n-html><b>不使用未來資料：</b>所有滾動計算（移動平均、區間報酬、5 年百分位）都只用當天和以前的資料。</span><br>
-      <span data-i18n="dash_method_limits" data-i18n-html><b>限制：</b>這是跟過去 5 年比的位置指標，不是預測模型。極端事件滿 5 年移出視窗後，同樣的原始數值會算出不同分數。週末跟假日沿用前一個交易日的數值。</span>
+      <span data-i18n="dash_method_limits" data-i18n-html><b>限制：</b>這是跟過去 5 年比的位置指標，不是預測模型。極端事件滿 5 年移出視窗後，同樣的原始數值會算出不同分數。只計算交易日，週末跟假日沒有分數。</span>
       </div>
     </div>
   </div>
@@ -1012,11 +1012,12 @@ function renderGauge(pt) {
 }
 renderGauge(DATA[latestIdx]);
 
+// DATA 只有交易日，days 是交易日數
 const COMPARE_ITEMS_CONFIG = [
   { key: "comp_prev_day", fallback: "前一交易日", days: 1 },
-  { key: "comp_1w", fallback: "一週前", days: 7 },
-  { key: "comp_1m", fallback: "一個月前", days: 30 },
-  { key: "comp_1y", fallback: "一年前", days: 365 },
+  { key: "comp_1w", fallback: "一週前", days: 5 },
+  { key: "comp_1m", fallback: "一個月前", days: 21 },
+  { key: "comp_1y", fallback: "一年前", days: 252 },
 ];
 
 function renderCompareRow() {
@@ -1414,11 +1415,11 @@ renderCwPresetList();
 const COMPONENTS = [
   {
     key: "momentum",
-    rawText: r => r && r.spread != null ? `價差 ${r.spread >= 0 ? "+" : ""}${r.spread.toFixed(2)}%（US 10Y ${r.us10y?.toFixed(2) ?? "—"} vs 125日均線 ${r.sma125?.toFixed(2) ?? "—"}）` : "",
+    rawText: r => r && r.spread != null ? `價差 ${r.spread >= 0 ? "+" : ""}${r.spread.toFixed(2)}%（US 10Y ${r.us10y?.toFixed(2) ?? "—"} vs ${FACTOR_DEFS.momentum.params.sma_window}日均線 ${r.sma125?.toFixed(2) ?? "—"}）` : "",
     rawChart: {
       series: [
         { key: "us10y", label: "US 10Y 殖利率", color: "var(--series-1)" },
-        { key: "sma125", label: "125日移動平均線", color: "var(--series-2)" },
+        { key: "sma125", label: `${FACTOR_DEFS.momentum.params.sma_window}日移動平均線`, color: "var(--series-2)" },
       ],
     },
   },

@@ -22,7 +22,9 @@ import pandas as pd
 from scipy import stats
 
 import factor_validation_analysis as fva
+import regime_lib
 import update_dashboard as ud
+from transform_modes import build_candidate_score
 
 HORIZONS = [5, 10, 20, 60, 120, 250]
 MAIN_HORIZON = 20  # 判定門檻用哪個horizon的IC，跟現有正式報告一致
@@ -40,7 +42,7 @@ THRESHOLDS = {
     "min_abs_monotonicity": 0.4,
     "max_correlation": 0.6,
     # 至少要有：5年百分位暖身期 + 1年份的分析資料，才勉強夠做基本驗證
-    "min_history_days": ud._G["percentile_window_days"] + 365,
+    "min_history_days": ud._G["percentile_window_days"] + 250,
 }
 
 
@@ -366,11 +368,8 @@ def backtest_strategy(score, main_df, target=None):
     """
     target = target or fva.TARGET
     sub = pd.concat([score.rename("score"), main_df[target].rename("y")], axis=1).dropna()
-    # 上游的 df 是日曆日索引(週末假日由 ffill 補值)，直接拿來回測會有兩個問題：
-    #   1. 一年變成365筆，卻用 √252 年化，Sharpe/波動度全部算錯
-    #   2. 週末那些「殖利率沒動」的假交易日會灌水交易日數、壓低勝率
-    # 這裡先濾成工作日(週一~週五)。國定假日仍會殘留成零變動日，但影響遠小於週末，
-    # 且這是業界標準做法。
+    # 上游的 df 已經只有交易日(見 ud.to_trading_days)；這行是防呆，避免有人傳進
+    # 日曆日索引時，一年變成365筆卻用 √252 年化。
     sub = sub[sub.index.dayofweek < 5]
     if len(sub) < 250:
         return None

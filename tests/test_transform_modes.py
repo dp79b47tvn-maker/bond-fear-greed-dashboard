@@ -183,7 +183,7 @@ class TestResolveSource:
 class TestBuildCandidateScore:
     def test_invert_flips_score(self):
         # 用 range_position(uses_percentile預設False)而不是moving_average：後者要吃
-        # 5年滾動百分位暖身期(1825天)，100列的測試資料永遠是NaN，測不到invert的效果。
+        # 5年滾動百分位暖身期(1250個交易日)，100列的測試資料永遠是NaN，測不到invert的效果。
         df = pd.DataFrame({"x": np.linspace(1, 100, 100)}, index=pd.date_range("2020-01-01", periods=100))
         cfg_normal = {"mode": "range_position", "sources": {"series": "x"}, "params": {"window": 5}, "invert": False}
         cfg_inverted = {**cfg_normal, "invert": True}

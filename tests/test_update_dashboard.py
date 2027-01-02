@@ -14,7 +14,7 @@ import update_dashboard as ud
 
 def _make_raw_df(n=2200, seed=0):
     """造一份 compute_scores() 需要的最小欄位集合。n 預設2200天，
-    要蓋過5年百分位暖身期(1825天)+動能均線暖身期(125天)，讓分數在尾端真的有值可測，
+    要蓋過5年百分位暖身期(1250個交易日)+動能均線暖身期(125天)，讓分數在尾端真的有值可測，
     不然全部都會卡在NaN、什麼都測不出來。"""
     rng = np.random.default_rng(seed)
     idx = pd.date_range("2018-01-01", periods=n, freq="D")
@@ -38,6 +38,28 @@ class TestLabelFn:
 
     def test_nan_score_gives_no_label(self):
         assert ud.label_fn(float("nan")) is None
+
+
+class TestToTradingDays:
+    def test_closed_days_are_dropped_and_do_not_change_scores(self):
+        """休市日不能有分數，也不能影響後面交易日的分數。"""
+        raw = _make_raw_df(n=1800)
+        raw.index = pd.bdate_range("2018-01-01", periods=len(raw))
+        calendar = raw.reindex(pd.date_range(raw.index[0], raw.index[-1] + pd.Timedelta(days=2), freq="D"))
+        # 休市日期貨可能還有報價(例如哥倫布日)，不該因此多出一列
+        calendar.loc[calendar["UST_10Yr"].isna(), "HG_futures"] = 9.9
+        out = ud.to_trading_days(calendar)
+        assert list(out.index) == list(raw.index)
+        pd.testing.assert_series_equal(ud.compute_scores(out)["composite_score"],
+                                       ud.compute_scores(raw)["composite_score"],
+                                       check_freq=False)
+
+    def test_missing_quote_on_trading_day_uses_previous(self):
+        raw = _make_raw_df(n=10)
+        raw.iloc[5, raw.columns.get_loc("HG_futures")] = np.nan
+        out = ud.to_trading_days(raw)
+        assert len(out) == 10
+        assert out["HG_futures"].iloc[5] == raw["HG_futures"].iloc[4]
 
 
 class TestComputeScores:

@@ -16,10 +16,10 @@
      結構，目前的兩項分數計算完全不會讀它們。）
      檔案不存在時會自動建立空白模板。
   3. 計算兩項分數（動能/銅金比）與綜合分數
-       - 動能：ZN期貨對125日均線乖離率
-       - 銅金比：HG=F（銅期貨）對GC=F（金期貨）60日報酬差，銅相對金走強＝風險偏好回升
+       - 動能：ZN期貨對均線乖離率
+       - 銅金比：HG=F（銅期貨）對GC=F（金期貨）N日報酬差，銅相對金走強＝風險偏好回升
          （天數見 factor_definitions.json 的 copper_gold.params.window，2026-08-11由40改為60）
-  4. 【禁止引用未來資料】所有滾動計算（125日均線、60日報酬、5年百分位）都只用
+  4. 【禁止引用未來資料】所有滾動計算（均線、N日報酬、5年百分位）都只用
      「當天以前（含當天）」的資料，是嚴格的向後看窗口（trailing window），絕不使用未來才發生
      的價格。每次執行都會自動跑 assert_no_lookahead_bias() 驗證：用「只給到某一天為止」的
      截斷資料重算該天分數，比對跟正式輸出是否一致，不一致就直接報錯中止，不會悄悄產出有問題
@@ -209,8 +209,8 @@ def compute_scores(df):
 
     # ---- 1) 動能：US 10Y對均線價差（視窗天數見 factor_definitions.json）----
     _sma_w = _FP["momentum"]["sma_window"]
-    df["UST10Y_SMA125"] = df["UST_10Yr"].rolling(_sma_w, min_periods=_sma_w).mean()
-    df["momentum_spread"] = df["UST_10Yr"] - df["UST10Y_SMA125"]
+    df["UST10Y_SMA"] = df["UST_10Yr"].rolling(_sma_w, min_periods=_sma_w).mean()
+    df["momentum_spread"] = df["UST_10Yr"] - df["UST10Y_SMA"]
     df["momentum_score"] = 100 - rolling_percentile_score(df["momentum_spread"])
 
     # ---- 2) 銅金比：HG=F（銅期貨）對GC=F（金期貨）N日報酬差（N見factor_definitions.json）----
@@ -430,6 +430,17 @@ def fetch_declared_sources(on_fetched=None):
     return series_list
 
 
+def to_trading_days(df):
+    """只留交易日(=財政部有公布10年期殖利率的日子)，其他欄位當天沒報價就沿用前一筆。
+
+    分數的滾動視窗都是以「列」計算，所以休市日不能留在表裡：價格雖然沿用前值，
+    均線/報酬/百分位卻會跟著往前滾，休市日的分數就會自己變動(2027-01-02週六
+    曾經顯示54.08分，最後交易日其實是46.96分)。
+    """
+    trading = df["UST_10Yr"].notna()
+    return df.sort_index().ffill()[trading.sort_index()]
+
+
 def fetch_all_raw_data():
     """下載並整合所有原始數據（包含 2014 起之暖身期）。抓什麼由 factor_definitions.json
     的 data_sources 決定，見 fetch_declared_sources()。"""
@@ -454,10 +465,7 @@ def fetch_all_raw_data():
             s = s[~s.index.duplicated(keep="last")].reindex(full_index)
             df[col] = s.combine_first(pd.to_numeric(df[col], errors="coerce"))
 
-    df = df.sort_index().ffill()
-    df = df.dropna(how="all")
-    first_valid = df.apply(lambda c: c.first_valid_index()).min()
-    df = df.loc[first_valid:]
+    df = to_trading_days(df)
     df["put_call_ratio"] = pd.to_numeric(df["put_call_ratio"], errors="coerce")
     return df
 
@@ -531,7 +539,7 @@ def main():
     # ---- 輸出 CSV / 審閱 Excel ----
     out.sort_index(ascending=False).to_csv("bond_fear_greed_v2.csv")
     with pd.ExcelWriter("bond_dashboard_data_input.xlsx", engine="openpyxl") as writer:
-        raw_cols = ["UST_10Yr", "UST10Y_SMA125", "momentum_spread",
+        raw_cols = ["UST_10Yr", "UST10Y_SMA", "momentum_spread",
                     "HG_futures", "GC_futures", "HG_ret", "GC_ret", "copper_gold_spread"]
         out[raw_cols].to_excel(writer, sheet_name="RawData")
         out[score_cols + ["composite_score", "label"]].to_excel(writer, sheet_name="Scores")
@@ -555,7 +563,7 @@ def main():
             "regimeFed": row["regime_fed"] if isinstance(row["regime_fed"], str) else None,
             "raw": {
                 "us10y": safe(row["UST_10Yr"]),
-                "sma125": safe(row["UST10Y_SMA125"]),
+                "sma125": safe(row["UST10Y_SMA"]),
                 "spread": safe(row["momentum_spread"], 2),
                 "hg_idx": safe(row["HG_indexed"], 2),
                 "gc_idx": safe(row["GC_indexed"], 2),
