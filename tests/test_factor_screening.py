@@ -124,3 +124,12 @@ def test_partb_section_does_not_recommend_combinations():
     html = screening_render._build_partb_section_html()
     assert "不能用來推薦任何組合" in html
     assert "nan" not in html
+
+
+def test_registry_verdict_handles_legacy_entries():
+    from screening_render import _registry_verdict
+    def kind(**e):
+        return _registry_verdict({"final_verdict": "x", **e})[0]
+    assert kind(stopped_at=5) == "watch"   # 舊版跑完全程，未用現行流程重測
+    assert kind(stopped_at=1) == "cut"
+    assert [kind(gates_passed=g) for g in ("4/4", "2/4", "1/4", "無法判斷")] == ["keep", "watch", "cut", "cut"]
