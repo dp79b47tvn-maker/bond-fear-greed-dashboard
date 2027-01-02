@@ -27,7 +27,7 @@ def main():
     parser.add_argument("--source-id", type=str, default="")
     parser.add_argument("--source-b-type", type=str, choices=["none", "yahoo", "fred", "existing"], default="none")
     parser.add_argument("--source-b-id", type=str, default="")
-    parser.add_argument("--window", type=int, default=125)
+    parser.add_argument("--window", type=int, default=86)
     parser.add_argument("--stat", type=str, default="skew")
     parser.add_argument("--invert", type=str, default="false")
     parser.add_argument("--raw-json", type=str, default="")

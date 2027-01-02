@@ -599,14 +599,14 @@ def _registry_verdict(entry):
     """登記簿一筆紀錄的(分類, 過關數文字, 結論文字)。分頁數量跟每列的分類都用這個。
 
     2026-07-28 的紀錄出自舊版流程，沒有 gates_passed：中途被擋下的算淘汰；跑完全程的
-    (黃金)因為沒有用現行流程重測過，只能算觀察，不能算通過。登記簿是append-only，
+    (黃金)判準跟現行流程不同，只能算觀察，不能算通過。登記簿是append-only，
     所以在顯示時說明，不改原始紀錄。
     """
     gp, text = entry.get("gates_passed"), entry["final_verdict"]
     if gp is None:
         if entry.get("stopped_at") == 5:
             return "watch", "舊版流程", ("舊版流程測試時，有門檻的前四關都通過，第五關沒有設門檻。"
-                                     "對照的是已停用的七因子，尚未用現行流程重測，不能當成採用建議。")
+                                     "對照的是已停用的七因子，不能跟現行流程的結果直接比較，也不能當成採用建議。")
         return "cut", "舊版流程", text
     if "/" not in gp or gp.endswith("/0"):
         return "cut", gp, text
@@ -846,7 +846,7 @@ def render_registry_index(registry):
         </div>
         <div class="form-group">
           <label for="label" data-i18n="form_label_label">因子名稱</label>
-          <input type="text" id="label" placeholder="例: VIX 125日均線乖離率" required>
+          <input type="text" id="label" placeholder="例: VIX 86日均線乖離率" required>
         </div>
         <div class="form-group full">
           <label for="mode" data-i18n="form_mode_label">轉換模式</label>
@@ -917,8 +917,8 @@ def render_registry_index(registry):
           </div>
         </div>
         <div class="form-group">
-          <label for="window" data-i18n="form_window_label">滾動視窗（天）</label>
-          <input type="number" id="window" value="125" min="5" max="500" required>
+          <label for="window" data-i18n="form_window_label">滾動視窗（交易日）</label>
+          <input type="number" id="window" value="86" min="5" max="500" required>
         </div>
         <div class="form-group">
           <label>分數反轉</label>

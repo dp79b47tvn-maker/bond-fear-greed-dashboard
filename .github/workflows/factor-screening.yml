@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       label:
-        description: '因子中文名稱 (例: VIX 125日均線乖離率)'
+        description: '因子中文名稱 (例: VIX 86日均線乖離率)'
         required: true
         type: string
       mode:
@@ -50,9 +50,9 @@ on:
         required: false
         type: string
       window:
-        description: '滾動視窗天數 (預設 125)'
+        description: '滾動視窗，單位是交易日 (預設 86，約四個月)'
         required: false
-        default: '125'
+        default: '86'
         type: string
       invert:
         description: '是否反轉分數 (高數值代表恐懼時打勾)'
