@@ -541,94 +541,58 @@ def _historical_factor_labels():
 
 
 def _build_partb_section_html():
+    """組合窮舉回測的結論區塊，所有數字都從 CSV 計算。"""
     partb_csv = "partb_combination_results.csv"
     if not os.path.exists(partb_csv):
         return ""
-    try:
-        df = pd.read_csv(partb_csv)
-        top_tail = df.sort_values(by="tail_reversion_score", ascending=False).head(10)
-        robust_candidates = df[(df["n_factors"] <= 4) & (df["fear_n"] >= 30) & (df["oos_sharpe"] > 0.3)].sort_values(by="oos_sharpe", ascending=False).head(10)
+    df = pd.read_csv(partb_csv)
+    rank_corr = df["is_sharpe"].corr(df["oos_sharpe"], method="spearman")
+    n_both = int(((df["is_sharpe"] > 0) & (df["oos_sharpe"] > 0)).sum())
+    top_is = df.sort_values("is_sharpe", ascending=False).head(10)
+    # 原報告推薦名單的挑法：直接用樣本外夏普排序
+    top_oos = df[(df["n_factors"] <= 4) & (df["fear_n"] >= 30)].sort_values("oos_sharpe", ascending=False).head(10)
+    n_oos_bad_is = int((top_oos["is_sharpe"] < 0).sum())
+    n_oos_momentum = int(top_oos["combo_key"].str.split("+").apply(lambda k: "momentum" in k).sum())
+    top_tail = df.sort_values("tail_reversion_score", ascending=False).head(10)
+    tail_thin_n = int(top_tail[["fear_n", "greed_n"]].min(axis=1).max())
+    small = df[df["n_factors"] <= 4]
 
-        def make_rows(sub_df):
-            out = ""
-            for r in sub_df.itertuples():
-                is_robust = (r.oos_sharpe >= 1.5) or (r.sharpe_decay >= 0.7)
-                decay_badge = "<span class='verdict-keep'>樣本外優秀</span>" if is_robust else "<span class='verdict-cut'>衰退/偏弱</span>"
-                out += f"""
-                <tr>
-                  <td><b>{r.combo_label}</b></td>
-                  <td><span class="badge">{r.n_factors} 因子</span></td>
-                  <td><b>{r.tail_reversion_score:+.2f} bp</b></td>
-                  <td>{r.fear_excess_20d:+.2f} bp (n={r.fear_n})</td>
-                  <td>{r.greed_excess_20d:+.2f} bp (n={r.greed_n})</td>
-                  <td>{r.ic_20d:+.3f}</td>
-                  <td>{r.is_sharpe:.2f}</td>
-                  <td><b>{r.oos_sharpe:.2f}</b></td>
-                  <td>{decay_badge}</td>
-                </tr>"""
-            return out
+    def make_table(sub_df):
+        rows = "".join(
+            f"<tr><td><b>{r.combo_label}</b></td><td>{r.n_factors}</td>"
+            f"<td>{r.is_sharpe:+.2f}</td><td>{r.oos_sharpe:+.2f}</td><td>{r.ic_20d:+.3f}</td>"
+            f"<td>{r.fear_n}／{r.greed_n}</td></tr>"
+            for r in sub_df.itertuples())
+        return f"""<table class="data-table mini">
+      <thead><tr><th>組合名稱</th><th>因子數</th><th>樣本內夏普</th><th>樣本外夏普</th><th>20日 IC</th><th>恐懼／貪婪天數</th></tr></thead>
+      <tbody>{rows}</tbody>
+    </table>"""
 
-        top_tail_rows = make_rows(top_tail)
-        robust_rows = make_rows(robust_candidates)
-
-        return f"""
-  <!-- 多因子組合窮舉回測與樣本外穩健性驗證（11 因子、2,047 種組合） -->
+    return f"""
   <section class="card partb-section">
-    <h2><span class="bar"></span>多因子組合窮舉回測與樣本外穩健性驗證（11 因子、2,047 種組合）</h2>
-    <p class="hint">
-      測試期間：<b>2020-01-01 ~ 2026-08-04</b> (共 2,408 交易日)　·　
-      樣本內 (IS): 2020~2024 (1,827天)　·　
-      樣本外 (OOS): 2025~2026 (581天)
-    </p>
+    <h2><span class="bar"></span>多因子組合窮舉回測（11 因子、{len(df):,} 種組合）：沒有找到可靠的組合</h2>
+    <p class="hint">樣本內 2020-01-01 ~ 2024-12-31，樣本外 2025-01-01 ~ 2026-08-04。這是 2026-08-05 的靜態快照，不會每日更新。</p>
 
     <div class="callout">
-      <b>Mentor 觀點驗證與核心發現：</b><br>
-      1. <b>尾端反轉效果</b>：爆破出的最佳組合在「極度恐懼 (0-24)」後 20 日平均能獲得顯著正超額報酬，而在「極度貪婪 (76-100)」後出現負超額報酬！<br>
-      2. <b>過度配適防護 (Walk-Forward)</b>：多數 7~10 個因子的複雜組合出現<b>樣本外 (OOS) 衰退或負夏普</b>；限制 <b>因子數 ≤ 4 個</b> 的精簡組合在樣本外表現最為穩健，夏普比率高達 +1.9 ~ +2.1！
-    </div>
-
-    <h3>尾端反轉效果最強 Top 10 組合</h3>
-    <table class="data-table mini">
-      <thead>
-        <tr>
-          <th>組合名稱</th><th>規模</th><th>尾端反轉得分 (20日)</th><th>恐懼端(0-24)超額</th>
-          <th>貪婪端(76-100)超額</th><th>20日 IC</th><th>IS 夏普</th><th>OOS 夏普 (大考)</th><th>樣本外檢定</th>
-        </tr>
-      </thead>
-      <tbody>{top_tail_rows}</tbody>
-    </table>
-
-    <h3>樣本外最穩健且精簡組合 Top 10 (因子數 ≤ 4，防過度配適)</h3>
-    <table class="data-table mini">
-      <thead>
-        <tr>
-          <th>組合名稱</th><th>規模</th><th>尾端反轉得分 (20日)</th><th>恐懼端(0-24)超額</th>
-          <th>貪婪端(76-100)超額</th><th>20日 IC</th><th>IS 夏普</th><th>OOS 夏普 (大考)</th><th>樣本外檢定</th>
-        </tr>
-      </thead>
-      <tbody>{robust_rows}</tbody>
-    </table>
-
-    <div class="callout">
-      <h4>Top 10 個別組合金融邏輯與選擇原因解析 (從 2,047 種組合中勝出之背後原因)</h4>
+      <h4>結論：這次回測不能用來推薦任何組合</h4>
       <ol>
-        <li><b>動能 + 殖利率曲線 + SOFR-3M利差 (OOS夏普 +2.14)</b>：【黃金三核：趨勢 + 總經循環 + 貨幣流動性】。動能提供中期價格趨勢，殖利率曲線捕捉美聯儲降息/升息循環脈絡，SOFR 利差精確反映隔夜資金緊縮度。三者互補性極強，在大考中勇奪全場冠軍。</li>
-        <li><b>動能 + 存續期間避險 + SOFR-3M利差 (OOS夏普 +1.97)</b>：【價格趨勢 + 長短債避險 + 隔夜資金利差】。TLT vs SHY 的相對表現直接反映機構法人在長短天期美債間轉移資金的避險偏好，結合 SOFR 利差能有效避免在市場流動性轉折點踩空。</li>
-        <li><b>動能 + 存續避險 + 曲線 + SOFR利差 (OOS夏普 +1.93)</b>：【全方位四維平滑組合】。兼具趨勢、期限結構、長短天期相對價值與貨幣市場利差，是 4 因子組合中穩定度最高、抗震能力最強的全能防守隊伍。</li>
-        <li><b>動能 + SOFR-3M利差 (OOS夏普 +1.92)</b>：【極簡雙核衝鋒隊】。僅靠「中期價格趨勢」與「隔夜貨幣利差」兩個核心因子，結構極度簡潔，有效避免雜訊干擾，在 2 因子組合中績效冠絕全場。</li>
-        <li><b>動能 + 存續避險 + 銅金比報酬差 + SOFR利差 (OOS夏普 +1.59)</b>：【跨資產避險強化組合】。引入「銅金比（工業 vs 避險金屬）」作為跨資產情緒錨，能第一時間捕捉全球景氣風險偏好轉變，是大考通過的組合中唯一具備大宗商品跨資產視角的隊伍。</li>
-        <li><b>動能 (10Y-SMA125) (OOS夏普 +1.52)</b>：【單因子基準基石】。單憑 125 日均線價差的中期趨勢跟蹤，展現了美債市場強烈的趨勢延續性，為所有多因子組合提供不可或缺的主方向支撐。</li>
-        <li><b>動能 + 存續期間避險 (OOS夏普 +1.48)</b>：【經典價格-避險雙因子】。公債期貨價格動能搭配 TLT/SHY 長短債強弱差，是華爾街最經典的雙因子債券趨勢跟蹤模型。</li>
-        <li><b>動能 + 存續避險 + 銅金比報酬差 (OOS夏普 +1.47)</b>：【商品情緒與長短債雙重避險】。結合了債券市場自身的長短天期資金流向（TLT-SHY）與商品市場的避險情緒（銅金比），雙重驗證市場避險偏好。</li>
-        <li><b>動能 + 殖利率曲線 + 銅金比報酬差 + SOFR利差 (OOS夏普 +1.35)</b>：【多維度總經與商品綜合體】。同時考慮殖利率曲線陡峭化與銅金比風險偏好，適合關注總經大循環與大宗商品聯動的策略。</li>
-        <li><b>動能 + 銅金比報酬差 (OOS夏普 +1.33)</b>：【債券-商品極簡跨資產雙核】。用美債價格動能結合銅金比情緒，是建構跨資產避險模型時最簡潔有效的雙因子範本。</li>
+        <li><b>樣本內的好成績沒有延續。</b>樣本內與樣本外夏普的排名相關是 {rank_corr:+.2f}。樣本內最好的 10 組，樣本外平均夏普 {top_is["oos_sharpe"].mean():+.2f}。{len(df):,} 組裡只有 {n_both} 組（{n_both / len(df):.1%}）兩段都是正的。</li>
+        <li><b>樣本外的高分是事後挑出來的。</b>四因子以內、樣本外夏普最高的 10 組，有 {n_oos_bad_is} 組在樣本內是負的，當時不會有理由選它們。這 10 組有 {n_oos_momentum} 組含動能因子，比較像同一個押注在 2025 年後剛好有效，不是 10 個獨立的發現。</li>
+        <li><b>因子少也不代表穩健。</b>因子越多，樣本外夏普為正的比例越低；但四因子以內的組合，比例也只有 {(small["oos_sharpe"] > 0).mean():.0%}。</li>
+        <li><b>尾端反轉的證據太薄。</b>尾端反轉分數最高的 10 組，恐懼或貪婪其中一端最多只有 {tail_thin_n} 天，不足以說明極端情緒後會反轉。</li>
       </ol>
     </div>
 
-    <p class="hint">註：全量 2,047 種非空組合之細部數據（含各組合之 5/20/60 日 IC、勝率與樣本內外夏普比率）已完整保存在專案根目錄 <code class="mono">partb_combination_results.csv</code> 中。</p>
+    <h3>用樣本內成績挑選：前 10 組後來的表現</h3>
+    {make_table(top_is)}
+
+    <h3>用樣本外成績挑選：前 10 組原本的表現（四因子以內）</h3>
+    <p class="hint">這張表是事後排名，不是推薦名單。</p>
+    {make_table(top_oos)}
+
+    <p class="hint"><b>計算限制：</b>資料以日曆日計算（含週末），年化卻用 252 天；每日損益取自重疊的未來 5 日變動，會壓低波動、高估夏普絕對值；未計交易成本。因此夏普只適合在表內互相比較，不能當成可實現的績效。</p>
+    <p class="hint">全部組合的數據在專案根目錄的 <code class="mono">partb_combination_results.csv</code>。</p>
   </section>"""
-    except Exception as e:
-        return f"<!-- Part B section build error: {e} -->"
 
 
 def render_registry_index(registry):
