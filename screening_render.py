@@ -595,6 +595,25 @@ def _build_partb_section_html():
   </section>"""
 
 
+def _registry_verdict(entry):
+    """登記簿一筆紀錄的(分類, 過關數文字, 結論文字)。分頁數量跟每列的分類都用這個。
+
+    2026-07-28 的紀錄出自舊版流程，沒有 gates_passed：中途被擋下的算淘汰；跑完全程的
+    (黃金)因為沒有用現行流程重測過，只能算觀察，不能算通過。登記簿是append-only，
+    所以在顯示時說明，不改原始紀錄。
+    """
+    gp, text = entry.get("gates_passed"), entry["final_verdict"]
+    if gp is None:
+        if entry.get("stopped_at") == 5:
+            return "watch", "舊版流程", ("舊版流程測試時，有門檻的前四關都通過，第五關沒有設門檻。"
+                                     "對照的是已停用的七因子，尚未用現行流程重測，不能當成採用建議。")
+        return "cut", "舊版流程", text
+    if "/" not in gp or gp.endswith("/0"):
+        return "cut", gp, text
+    n_passed, n_judged = map(int, gp.split("/"))
+    return ("keep" if n_passed == n_judged else "watch" if n_passed >= n_judged / 2 else "cut"), gp, text
+
+
 def render_registry_index(registry):
     promoted_keys = _load_promoted_keys()
     # 官方/已升等因子預設勾選；歷史快照因子預設不勾(只是提供選項，避免預設就跑出
@@ -607,11 +626,7 @@ def render_registry_index(registry):
     rows = ""
     for idx, e in enumerate(reversed(registry)):
         row_id = f"{e['key']}_{idx}"
-        gp = e.get("gates_passed", "無法判斷")
-        n_p, n_j = (gp.split("/") if "/" in gp else ("0", "0"))
-        verdict_type = ("keep" if n_j != "0" and int(n_p) == int(n_j)
-                        else "watch" if n_j != "0" and int(n_p) >= int(n_j) / 2
-                        else "cut")
+        verdict_type, gp, verdict_text = _registry_verdict(e)
         verdict_cls = f"verdict-{verdict_type}"
         is_promoted = e["key"] in promoted_keys
         promote_cell = (
@@ -631,7 +646,7 @@ def render_registry_index(registry):
           <td>{fva.fmt_num(e.get('main_ic'), 3) if e.get('main_ic') is not None else '—'}</td>
           <td>{e.get('pattern_tag', '—')}</td>
           <td>{gp}</td>
-          <td class="{verdict_cls}">{e['final_verdict']}</td>
+          <td class="{verdict_cls}">{verdict_text}</td>
           <td>{promote_cell}</td>
         </tr>
         <tr id="expand-row-{row_id}" class="inline-report-row" style="display:none;">
@@ -650,22 +665,8 @@ def render_registry_index(registry):
         </tr>"""
 
     n_total = len(registry)
-    n_keep = sum(
-        1 for e in registry
-        if "/" in e.get("gates_passed", "") and e["gates_passed"].split("/")[1] != "0"
-        and e["gates_passed"].split("/")[0] == e["gates_passed"].split("/")[1]
-    )
-    n_watch = sum(
-        1 for e in registry
-        if "/" in e.get("gates_passed", "") and e["gates_passed"].split("/")[1] != "0"
-        and int(e["gates_passed"].split("/")[0]) >= int(e["gates_passed"].split("/")[1]) / 2
-        and e["gates_passed"].split("/")[0] != e["gates_passed"].split("/")[1]
-    )
-    n_cut = sum(
-        1 for e in registry
-        if "/" in e.get("gates_passed", "") and e["gates_passed"].split("/")[1] != "0"
-        and int(e["gates_passed"].split("/")[0]) < int(e["gates_passed"].split("/")[1]) / 2
-    )
+    verdicts = [_registry_verdict(e)[0] for e in registry]
+    n_keep, n_watch, n_cut = (verdicts.count(v) for v in ("keep", "watch", "cut"))
     n_promoted = sum(1 for e in registry if e["key"] in promoted_keys)
     n_passed = n_keep
     return f"""<!doctype html>
