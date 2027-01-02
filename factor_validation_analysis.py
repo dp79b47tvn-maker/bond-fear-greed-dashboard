@@ -93,7 +93,8 @@ DECILE_N_BUCKETS = _V["decile_n_buckets"]
 DECILE_HORIZON = _V["decile_horizon"]
 DECILE_MIN_N_WARN = _V["decile_min_n_warn"]
 # 滾動百分位需要暖身期，往前多抓視窗長度+margin原始資料，才能讓分數本身有滿N年可用
-PERCENTILE_LOOKBACK_DAYS = ud.DEFS["global"]["percentile_window_days"] + 30
+# 視窗單位是交易日(一年約250天)，這裡換算成日曆天給抓取起始日用
+PERCENTILE_LOOKBACK_DAYS = ud.DEFS["global"]["percentile_window_days"] * 365 // 250 + 30
 
 # 2026-08-11：改成從 factor_definitions.json 動態衍生，不再手寫死一份。
 # 原因：官方因子從七項改成兩項(動能/銅金比)時，這裡忘了同步，gate4_incremental()
@@ -393,7 +394,7 @@ def fetch_extended_history(years):
     full_index = pd.date_range(ud.FETCH_START_DATE, ud.END_DATE, freq="D")
     df = pd.concat(series_list, axis=1, sort=True).reindex(full_index)
     df.index.name = "Date"
-    df = df.sort_index().ffill().dropna(how="all")
+    df = ud.to_trading_days(df)
     df = ud.compute_scores(df)
     return df, raw_ranges
 
